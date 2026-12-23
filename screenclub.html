@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Screen Club — Find your next favorite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10110f;
+      --panel: #171916;
+      --panel-2: #1d201b;
+      --line: #2a2d27;
+      --text: #f2f0e8;
+      --muted: #999d91;
+      --lime: #c7f36b;
+      --lime-dark: #a7d94a;
+      --orange: #ff9e62;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+      --mono: "DM Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .topbar { height: 76px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 5.2%; gap: 42px; position: sticky; top: 0; z-index: 10; background: rgba(16,17,15,.94); backdrop-filter: blur(16px); }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-size: 17px; font-weight: 800; letter-spacing: -.7px; white-space: nowrap; }
+    .brand-mark { height: 29px; width: 29px; display: grid; place-items: center; background: var(--lime); color: #171916; border-radius: 9px 9px 9px 2px; font-size: 16px; transform: rotate(-4deg); }
+    .brand span:last-child { transform: none; }
+    .nav-links { display: flex; align-items: center; gap: 28px; height: 100%; }
+    .nav-link { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; height: 100%; display: flex; align-items: center; position: relative; transition: color .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--text); }
+    .nav-link.active:after { content: ""; height: 2px; background: var(--lime); position: absolute; bottom: 0; left: 0; right: 0; }
+    .top-search { margin-left: auto; position: relative; width: min(250px, 24vw); }
+    .top-search input { width: 100%; background: #1a1c19; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 10px 12px 10px 35px; outline: none; font-size: 12px; }
+    .top-search input:focus { border-color: #697c48; }
+    .search-icon { position: absolute; left: 12px; top: 9px; color: #8b9084; font-size: 15px; }
+    .avatar { height: 34px; width: 34px; border-radius: 50%; background: linear-gradient(135deg,#f6c978,#d86d57); display: grid; place-items: center; color: #201710; font-size: 12px; font-weight: 800; border: 2px solid #303329; flex: 0 0 auto; }
+    .layout { max-width: 1380px; margin: 0 auto; padding: 36px 5.2% 70px; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 38px; }
+    .eyebrow { color: var(--lime); font: 10px var(--mono); letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { font: 600 35px/1.14 var(--serif); letter-spacing: -.7px; margin: 7px 0 0; }
+    .button { border: 0; cursor: pointer; border-radius: 7px; padding: 10px 14px; font-size: 11px; font-weight: 700; transition: transform .15s, background .15s; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { color: #1a2011; background: var(--lime); }
+    .button-primary:hover { background: #d4ff80; }
+    .button-ghost { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.17); }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-heading h2 { font-size: 16px; margin: 0; letter-spacing: -.3px; }
+    .section-heading small { font: 10px var(--mono); color: var(--muted); }
+    .text-button { border: 0; background: none; color: var(--lime); cursor: pointer; font-size: 11px; padding: 4px; }
+    .film-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
+    .film-card { min-width: 0; cursor: pointer; }
+    .poster { position: relative; height: 205px; overflow: hidden; border-radius: 8px; background: var(--panel-2); }
+    .poster img { width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s; }
+    .film-card:hover .poster img { transform:scale(1.05); }
+    .poster:after { content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none; }
+    .poster-rank { position:absolute;z-index:1;top:9px;left:9px;font:9px var(--mono);padding:5px 7px;border-radius:4px;background:rgba(16,17,15,.78);color:var(--lime); }
+    .poster-watch { position:absolute;z-index:2;right:9px;top:8px;width:28px;height:28px;border:1px solid rgba(255,255,255,.32);border-radius:50%;background:rgba(14,15,13,.52);cursor:pointer;font-size:15px; }
+    .poster-watch.saved { color:var(--lime);border-color:var(--lime); }
+    .film-meta { display:flex;justify-content:space-between;gap:6px;align-items:start;margin-top:10px; }
+    .film-title { font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .film-year { color:var(--muted);font:9px var(--mono);margin-top:4px; }
+    .film-score { white-space:nowrap;color:var(--lime);font:10px var(--mono); }
+    .genre-row { margin-top:8px;display:flex;gap:5px;flex-wrap:wrap; }
+    .genre { color:#aeb1a7;background:#20221e;padding:4px 6px;border-radius:4px;font-size:9px; }
+    .recommendations { margin-top: 39px; }
+    .community-view { display:none; }
+    .community-view.visible { display:block; }
+    .community-header { margin-bottom:24px; }
+    .community-header p,.recommendation-intro { color:var(--muted);font-size:12px;line-height:1.6;margin:8px 0 0; }
+    .community-feed { display:grid;gap:10px; }
+    .activity-list { display:grid;gap:10px; }
+    .activity-card { background:var(--panel);border:1px solid #22251f;border-radius:9px;padding:15px;display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:start; }
+    .activity-avatar { width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#211a15; }
+    .activity-copy { font-size:11px;line-height:1.55;color:#d4d4cb; }
+    .activity-copy strong { color:var(--text); }
+    .activity-copy .movie-name { color:var(--lime);font-weight:700; }
+    .activity-time { color:#74796d;font:9px var(--mono);white-space:nowrap;padding-top:2px; }
+    .activity-rating { color:var(--lime);font:10px var(--mono);margin-top:5px; }
+    .side-panel { padding-top: 4px; }
+    .profile-card { padding:18px;background:linear-gradient(140deg,#22271c,#191c17);border:1px solid #303729;border-radius:10px;margin-bottom:23px; }
+    .profile-top { display:flex;align-items:center;gap:11px; }
+    .profile-top .avatar { width:41px;height:41px;font-size:13px; }
+    .profile-name { font-size:12px;font-weight:700; }
+    .profile-handle { color:var(--muted);font:9px var(--mono);margin-top:4px; }
+    .profile-stats { display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding-top:14px;border-top:1px solid #34392e; }
+    .stat strong { display:block;font:16px var(--serif); }
+    .stat span { color:var(--muted);font-size:9px; }
+    .side-section { margin-bottom:25px; }
+    .side-title { display:flex;align-items:center;justify-content:space-between;margin-bottom:12px; }
+    .side-title h3 { font-size:12px;margin:0; }
+    .side-title span { color:var(--muted);font:9px var(--mono); }
+    .friend-list { display:grid;gap:11px; }
+    .friend { display:flex;align-items:center;gap:9px; }
+    .friend .activity-avatar { width:28px;height:28px;font-size:9px; }
+    .friend-name { font-size:10px;font-weight:600; }
+    .friend-status { color:var(--muted);font-size:9px;margin-top:3px; }
+    .online { width:6px;height:6px;border-radius:50%;background:var(--lime);margin-left:auto; }
+    .club-note { color:var(--muted);font-size:10px;line-height:1.7;border-top:1px solid var(--line);padding-top:14px; }
+    .club-note strong { color:#d8d9d1; }
+    .empty-state { color:var(--muted);font-size:12px;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:9px;grid-column:1/-1; }
+    .toast { position:fixed;z-index:30;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;background:#e4f8c5;color:#202719;padding:11px 16px;border-radius:8px;font-size:12px;font-weight:700;transition:.25s;pointer-events:none; }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+    .modal-backdrop { display:none;position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:20;align-items:center;justify-content:center;padding:18px; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:min(420px,100%);background:#1b1e19;border:1px solid #383d31;border-radius:13px;padding:24px;box-shadow:0 20px 80px #0009;position:relative; }
+    .modal-close { position:absolute;right:15px;top:13px;background:none;border:0;color:var(--muted);font-size:21px;cursor:pointer; }
+    .modal .eyebrow { margin-bottom:9px; }
+    .modal h2 { font:600 26px var(--serif);margin:0 28px 5px 0; }
+    .modal-subtitle { color:var(--muted);font-size:11px; }
+    .stars { display:flex;gap:8px;margin:22px 0 7px; }
+    .star { cursor:pointer;border:0;background:none;font-size:29px;padding:0;color:#45483f;transition:color .12s,transform .12s; }
+    .star.active,.star.hover { color:var(--lime); }
+    .star:hover { transform:scale(1.13); }
+    .rating-hint { color:var(--muted);font:10px var(--mono);min-height:16px;margin-bottom:18px; }
+    .review-label { display:block;color:#d4d4cb;font-size:11px;font-weight:600;margin:0 0 7px; }
+    .review-input { width:100%;min-height:82px;resize:vertical;border:1px solid var(--line);border-radius:7px;background:#141612;color:var(--text);padding:10px;font:11px/1.5 var(--sans);outline:none;margin-bottom:16px; }
+    .review-input:focus { border-color:#697c48; }
+    .modal-actions { display:flex;gap:8px; }
+    .modal-actions .button { flex:1; }
+    .watchlist-view { display:none; }
+    .watchlist-view.visible { display:block; }
+    .watchlist-view .film-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .main-content.hidden { display:none; }
+    .watchlist-header { margin:0 0 24px; }
+    .community-view .activity-card { grid-template-columns:34px 1fr auto; }
+    @media(max-width:1000px) {
+      .topbar { gap:25px;padding:0 3.5%; }
+      .layout { padding-left:3.5%;padding-right:3.5%;grid-template-columns:minmax(0,1fr) 250px;gap:24px; }
+      .film-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .watchlist-view .film-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media(max-width:740px) {
+      .topbar { height:64px;gap:16px;padding:0 18px; }
+      .nav-links { gap:16px; }
+      .nav-link { font-size:11px; }
+      .nav-link:nth-child(3) { display:none; }
+      .top-search { width:34px;margin-left:auto; }
+      .top-search input { padding:9px 4px 9px 30px; }
+      .top-search input::placeholder { color:transparent; }
+      .avatar.top-avatar { display:none; }
+      .layout { display:block;padding:28px 18px 55px; }
+      .side-panel { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:32px; }
+      .profile-card { grid-column:1/-1;margin:0; }
+      .side-section { margin:0; }
+      .club-note { grid-column:1/-1; }
+    }
+    @media(max-width:470px) {
+      .brand { font-size:15px; }
+      .nav-links { gap:12px; }
+      .nav-link { font-size:10px; }
+      .film-grid,.watchlist-view .film-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px; }
+      .poster { height:220px; }
+      .activity-card { grid-template-columns:30px 1fr; }
+      .activity-time { display:none; }
+      .side-panel { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Screen Club home"><span class="brand-mark">✳</span><span>screenclub</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="nav-link active" href="#discover" data-view="discover">Discover</a>
+      <a class="nav-link" href="#watchlist" data-view="watchlist">My list</a>
+      <a class="nav-link" href="#community" data-view="community">Community</a>
+    </nav>
+    <label class="top-search"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Find a film..." aria-label="Search films"></label>
+    <div class="avatar top-avatar" title="Your profile">J</div>
+  </header>
+  <main class="layout">
+    <section class="main-content" id="discover-view">
+      <div class="section-heading"><h2 id="discover-heading">Top 10 this week</h2><small id="discover-caption">UPDATED JUST NOW</small></div>
+      <div class="film-grid" id="film-grid"></div>
+      <section class="recommendations" id="recommendations-section">
+        <div class="section-heading"><h2>Recommendations</h2><small>PICKS FOR YOUR NEXT WATCH</small></div>
+        <p class="recommendation-intro">A few more films to put on your radar.</p>
+        <div class="film-grid" id="recommendation-grid"></div>
+      </section>
+    </section>
+    <section class="watchlist-view" id="watchlist-view">
+      <div class="watchlist-header"><div class="eyebrow">For a future movie night</div><h1>Your list.</h1><p style="color:var(--muted);font-size:13px">All the films you don't want to forget.</p></div>
+      <div class="film-grid" id="watchlist-grid"></div>
+    </section>
+    <section class="community-view" id="community-view">
+      <div class="community-header"><div class="eyebrow">Better when it's shared</div><h1>The community.</h1><p>See what your people are watching, rating, and thinking about.</p></div>
+      <div class="section-heading"><h2>From your people</h2><button class="text-button" id="all-activity">See all →</button></div>
+      <div class="community-feed" id="activity-list"></div>
+    </section>
+    <aside class="side-panel">
+      <section class="profile-card">
+        <div class="profile-top"><div class="avatar">J</div><div><div class="profile-name">Jamie Parker</div><div class="profile-handle">@jamie.frames</div></div></div>
+        <div class="profile-stats"><div class="stat"><strong id="rated-count">0</strong><span>rated</span></div><div class="stat"><strong id="month-count">0</strong><span>this month</span></div><div class="stat"><strong id="review-count">0</strong><span>reviews</span></div></div>
+      </section>
+      <section class="side-section">
+        <div class="side-title"><h3>Your film pals</h3><span>3 ONLINE</span></div>
+        <div class="friend-list">
+          <div class="friend"><div class="activity-avatar" style="background:#a6d7cf">AL</div><div><div class="friend-name">Alex Lin</div><div class="friend-status">Rated Dune: Part Two</div></div><span class="online"></span></div>
+          <div class="friend"><div class="activity-avatar" style="background:#e6b8d5">MK</div><div><div class="friend-name">Morgan Kim</div><div class="friend-status">Watching Past Lives</div></div><span class="online"></span></div>
+          <div class="friend"><div class="activity-avatar" style="background:#e8c586">SR</div><div><div class="friend-name">Sam Rivera</div><div class="friend-status">Added a new review</div></div><span class="online"></span></div>
+        </div>
+      </section>
+      <div class="club-note"><strong>Good taste is better shared.</strong><br>Rate what you watch, find your people, and let your next favorite find you.</div>
+    </aside>
+  </main>
+  <div class="modal-backdrop" id="rating-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+      <div class="eyebrow">Make it official</div>
+      <h2 id="modal-title">Rate this film</h2>
+      <div class="modal-subtitle" id="modal-subtitle">A quick rating helps your people find their next watch.</div>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating out of five"></div>
+      <div class="rating-hint" id="rating-hint">Tap a star to leave your rating</div>
+      <label class="review-label" for="review-input">A note for your people (optional)</label>
+      <textarea class="review-input" id="review-input" maxlength="500" placeholder="What did you think?"></textarea>
+      <div class="modal-actions"><button class="button button-ghost" id="cancel-rating">Not now</button><button class="button button-primary" id="save-rating">Save rating</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const films = [
+      { id:"everything", title:"Everything Everywhere All at Once", year:2022, score:"4.5", genre:["Adventure","Fantasy"], image:"https://image.tmdb.org/t/p/w500/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg", rank:"01", ratings:684 },
+      { id:"dune2", title:"Dune: Part Two", year:2024, score:"4.6", genre:["Sci-fi","Adventure"], image:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg", rank:"02", ratings:428 },
+      { id:"pastlives", title:"Past Lives", year:2023, score:"4.4", genre:["Romance","Drama"], image:"https://image.tmdb.org/t/p/w500/k3waqVXSnvCZWfJYNtdamTgTtTA.jpg", rank:"03", ratings:316 },
+      { id:"poor-things", title:"Poor Things", year:2023, score:"4.3", genre:["Fantasy","Drama"], image:"https://image.tmdb.org/t/p/w500/kCGlIMHnOm8JPXq3rXmXYcApW6R.jpg", rank:"04", ratings:284 },
+      { id:"spiderverse", title:"Across the Spider-Verse", year:2023, score:"4.7", genre:["Animation","Action"], image:"https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg", rank:"05", ratings:591 },
+      { id:"perfect-days", title:"Perfect Days", year:2023, score:"4.2", genre:["Drama"], image:"https://image.tmdb.org/t/p/w500/4W5V3Ysp5gWFfG9H2rZJw9Fd2zC.jpg", rank:"06", ratings:197 },
+      { id:"barbie", title:"Barbie", year:2023, score:"4.1", genre:["Comedy","Fantasy"], image:"https://image.tmdb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg", rank:"07", ratings:822 },
+      { id:"oppenheimer", title:"Oppenheimer", year:2023, score:"4.4", genre:["Drama","History"], image:"https://image.tmdb.org/t/p/w500/ptpr0kGAckfQkJeJIt8st5dglvd.jpg", rank:"08", ratings:736 },
+      { id:"anatomy", title:"Anatomy of a Fall", year:2023, score:"4.3", genre:["Mystery","Drama"], image:"https://image.tmdb.org/t/p/w500/kQs6keheMwCxJxrzV83VUwFtHkB.jpg", rank:"09", ratings:219 },
+      { id:"holdovers", title:"The Holdovers", year:2023, score:"4.3", genre:["Comedy","Drama"], image:"https://image.tmdb.org/t/p/w500/VHSzNBTwxV8vv7B7h0yWCa1v9xx.jpg", rank:"10", ratings:173 }
+    ];
+    const recommendations = [
+      { id:"arrival", title:"Arrival", year:2016, score:"4.2", genre:["Sci-fi","Drama"], image:"https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg", ratings:392 },
+      { id:"grand-budapest", title:"The Grand Budapest Hotel", year:2014, score:"4.3", genre:["Comedy","Adventure"], image:"https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg", ratings:356 },
+      { id:"whiplash", title:"Whiplash", year:2014, score:"4.5", genre:["Drama","Music"], image:"https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg", ratings:514 },
+      { id:"truman-show", title:"The Truman Show", year:1998, score:"4.2", genre:["Comedy","Drama"], image:"https://image.tmdb.org/t/p/w500/vuza0WqY239yBXOadKlGwJsZJFE.jpg", ratings:438 }
+    ];
+    const activity = [
+      { initials:"AL", name:"Alex Lin", color:"#a6d7cf", film:"Dune: Part Two", rating:5, time:"12m ago", note:"I need to see this on the biggest screen possible." },
+      { initials:"MK", name:"Morgan Kim", color:"#e6b8d5", film:"Past Lives", rating:4, time:"38m ago", note:"the quietest movie that made the loudest noise in my head" },
+      { initials:"SR", name:"Sam Rivera", color:"#e8c586", film:"Perfect Days", rating:5, time:"2h ago", note:"A little reminder to pay attention. That's everything." }
+    ];
+    const userRatings = JSON.parse(localStorage.getItem("screenclub-ratings") || "{}");
+    const ratingDates = JSON.parse(localStorage.getItem("screenclub-rating-dates") || "{}");
+    const userReviews = JSON.parse(localStorage.getItem("screenclub-reviews") || "{}");
+    const watchlist = new Set(JSON.parse(localStorage.getItem("screenclub-watchlist") || "[]"));
+    let selectedFilm = null, selectedRating = 0;
+    const allFilms = [...films, ...recommendations];
+    const posterFallback = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80";
+    const grid = document.getElementById("film-grid");
+    const recommendationGrid = document.getElementById("recommendation-grid");
+    const recommendationSection = document.getElementById("recommendations-section");
+    const watchGrid = document.getElementById("watchlist-grid");
+    const safe = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    function filmCard(film) {
+      const saved = watchlist.has(film.id);
+      return `<article class="film-card" data-film="${film.id}" tabindex="0" aria-label="${safe(film.title)}, ${film.year}">
+        <div class="poster"><img src="${film.image}" alt="${safe(film.title)} poster" loading="lazy" onerror="this.onerror=null;this.src='${posterFallback}'"><span class="poster-rank">${film.rank?`#${film.rank} &nbsp;TRENDING`:"FOR YOU"}</span><button class="poster-watch ${saved?"saved":""}" data-save="${film.id}" aria-label="${saved?"Remove from":"Add to"} watchlist">${saved?"✓":"＋"}</button></div>
+        <div class="film-meta"><div style="min-width:0"><div class="film-title">${safe(film.title)}</div><div class="film-year">${film.year} · ${film.ratings} ratings</div></div><span class="film-score">★ ${userRatings[film.id] || film.score}</span></div>
+        <div class="genre-row">${film.genre.map(g=>`<span class="genre">${safe(g)}</span>`).join("")}</div>
+      </article>`;
+    }
+    function renderFilms(query="") {
+      const term = query.trim().toLowerCase();
+      const matching = (term ? allFilms : films).filter(f=>`${f.title} ${f.year} ${f.genre.join(" ")}`.toLowerCase().includes(term));
+      grid.innerHTML = matching.length ? matching.map(filmCard).join("") : '<div class="empty-state">No films found. Try another title or genre.</div>';
+      document.getElementById("discover-heading").textContent = term ? "Search results" : "Top 10 this week";
+      document.getElementById("discover-caption").textContent = term ? `${matching.length} FILM${matching.length===1?"":"S"} FOUND` : "UPDATED JUST NOW";
+      recommendationSection.style.display = term ? "none" : "";
+      if (!term) recommendationGrid.innerHTML = recommendations.map(filmCard).join("");
+      const savedFilms = allFilms.filter(f=>watchlist.has(f.id));
+      watchGrid.innerHTML = savedFilms.length ? savedFilms.map(filmCard).join("") : '<div class="empty-state">Your list is ready for its first film. Hit ＋ on anything you want to watch.</div>';
+      renderProfileStats();
+    }
+    function renderProfileStats() {
+      const now = new Date();
+      const ratedThisMonth = Object.entries(ratingDates).filter(([id,dateString])=>{
+        const date = new Date(dateString);
+        return userRatings[id] && Number.isFinite(date.getTime()) && date.getFullYear()===now.getFullYear() && date.getMonth()===now.getMonth();
+      }).length;
+      document.getElementById("rated-count").textContent = String(Object.keys(userRatings).length);
+      document.getElementById("month-count").textContent = String(ratedThisMonth);
+      document.getElementById("review-count").textContent = String(Object.values(userReviews).filter(review=>typeof review==="string" && review.trim()).length);
+    }
+    function renderActivity() {
+      const latest = Object.entries(userRatings).map(([id,rating])=>({initials:"J",name:"You",color:"#c7f36b",film:allFilms.find(f=>f.id===id)?.title,rating,time:"just now",note:userReviews[id] || "Added to your film diary."})).filter(item=>item.film);
+      document.getElementById("activity-list").innerHTML = [...latest,...activity].map(item=>`<article class="activity-card"><div class="activity-avatar" style="background:${item.color}">${item.initials}</div><div class="activity-copy"><strong>${safe(item.name)}</strong> watched <span class="movie-name">${safe(item.film)}</span><div class="activity-rating">${"★".repeat(item.rating)}${"☆".repeat(5-item.rating)}</div><div style="color:#999d91;margin-top:4px">${safe(item.note)}</div></div><div class="activity-time">${item.time}</div></article>`).join("");
+    }
+    function toast(message) { const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200); }
+    function setView(view) {
+      document.getElementById("discover-view").classList.toggle("hidden",view!=="discover");
+      document.getElementById("watchlist-view").classList.toggle("visible",view==="watchlist");
+      document.getElementById("community-view").classList.toggle("visible",view==="community");
+      document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.view===view));
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function openRating(film) {
+      selectedFilm=film;selectedRating=Number(userRatings[film.id])||0;
+      document.getElementById("modal-title").textContent=film.title;
+      document.getElementById("modal-subtitle").textContent=`${film.year} · ${film.genre.join(" / ")} · Your rating`;
+      document.getElementById("review-input").value=userReviews[film.id] || "";
+      document.getElementById("rating-modal").classList.add("open");
+      updateStars(selectedRating);
+      document.getElementById("save-rating").focus();
+    }
+    const hints=["Not for me","Had its moments","A good watch","Really loved it","All-time favorite"];
+    function updateStars(value) {
+      selectedRating=value;
+      document.querySelectorAll(".star").forEach((star,index)=>{star.classList.toggle("active",index<value);star.setAttribute("aria-checked",index+1===value?"true":"false");});
+      document.getElementById("rating-hint").textContent=value?hints[value-1]:"Tap a star to leave your rating";
+    }
+    document.getElementById("stars").innerHTML=Array.from({length:5},(_,i)=>`<button class="star" role="radio" aria-label="${i+1} ${i===0?"star":"stars"}" aria-checked="false" data-rating="${i+1}">★</button>`).join("");
+    document.body.addEventListener("click",event=>{
+      const save=event.target.closest("[data-save]");
+      if(save) {
+        event.stopPropagation();
+        const id=save.dataset.save;
+        watchlist.has(id)?watchlist.delete(id):watchlist.add(id);
+        localStorage.setItem("screenclub-watchlist",JSON.stringify([...watchlist]));
+        renderFilms(document.getElementById("search").value);
+        toast(watchlist.has(id)?"Added to your list":"Removed from your list");
+        return;
+      }
+      const card=event.target.closest(".film-card");
+      if(card) { const film=allFilms.find(f=>f.id===card.dataset.film);if(film)openRating(film); }
+      const nav=event.target.closest("[data-view]");
+      if(nav) { event.preventDefault();setView(nav.dataset.view); }
+      if(event.target.id==="modal-close"||event.target.id==="cancel-rating"||event.target.id==="rating-modal") document.getElementById("rating-modal").classList.remove("open");
+      if(event.target.id==="save-rating") {
+        if(!selectedRating){toast("Choose a star rating first");return;}
+        userRatings[selectedFilm.id]=selectedRating;
+        ratingDates[selectedFilm.id]=new Date().toISOString();
+        const review=document.getElementById("review-input").value.trim();
+        if(review) userReviews[selectedFilm.id]=review;
+        else delete userReviews[selectedFilm.id];
+        localStorage.setItem("screenclub-ratings",JSON.stringify(userRatings));
+        localStorage.setItem("screenclub-rating-dates",JSON.stringify(ratingDates));
+        localStorage.setItem("screenclub-reviews",JSON.stringify(userReviews));
+        document.getElementById("rating-modal").classList.remove("open");
+        renderFilms(document.getElementById("search").value);renderActivity();
+        toast(`Rated ${selectedFilm.title} ${selectedRating}/5`);
+      }
+      if(event.target.id==="all-activity") toast("You're all caught up with your people.");
+    });
+    document.getElementById("stars").addEventListener("click",event=>{const star=event.target.closest("[data-rating]");if(star)updateStars(Number(star.dataset.rating));});
+    document.getElementById("stars").addEventListener("mouseover",event=>{const star=event.target.closest("[data-rating]");if(star)document.querySelectorAll(".star").forEach((node,i)=>node.classList.toggle("hover",i<Number(star.dataset.rating)));});
+    document.getElementById("stars").addEventListener("mouseleave",()=>document.querySelectorAll(".star").forEach(node=>node.classList.remove("hover")));
+    document.getElementById("search").addEventListener("input",event=>{renderFilms(event.target.value);if(event.target.value) setView("discover");});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")document.getElementById("rating-modal").classList.remove("open");if(event.key==="Enter"&&event.target.matches(".film-card"))openRating(allFilms.find(f=>f.id===event.target.dataset.film));});
+    renderFilms();renderActivity();
+  </script>
+</body>
+</html>
